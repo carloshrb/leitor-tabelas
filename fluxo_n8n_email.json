@@ -1,0 +1,205 @@
+{
+  "id": "LeitorEmail00001",
+  "name": "Tabela de preço que chega por e-mail",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "Tabelas",
+        "postProcessAction": "nothing",
+        "format": "resolved",
+        "dataPropertyAttachmentsPrefixName": "anexo_",
+        "options": {
+          "customEmailConfig": "[\"ALL\"]"
+        }
+      },
+      "id": "005165ad-82b5-5938-aa35-9e9a2363db46",
+      "name": "Chegou um e-mail",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q1",
+              "name": "avisar",
+              "type": "string",
+              "value": "troque-pelo-seu@email.com"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {
+          "stripBinary": false
+        }
+      },
+      "id": "91d78fb2-63b0-57e1-bf82-42ed82a83365",
+      "name": "Quem confere",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Um item por PDF anexado. E-mail sem PDF para aqui e não gera aviso.\nconst saida = [];\nfor (const [n, item] of $input.all().entries()) {\n  for (const anexo of Object.values(item.binary ?? {})) {\n    if (anexo.mimeType === 'application/pdf' || /\\.pdf$/i.test(anexo.fileName ?? '')) {\n      saida.push({\n        json: { avisar: item.json.avisar, assunto: item.json.subject ?? '', de: item.json.from?.text ?? '', arquivo: anexo.fileName ?? 'tabela.pdf' },\n        binary: { tabela: anexo },\n        pairedItem: n,\n      });\n    }\n  }\n}\nreturn saida;"
+      },
+      "id": "9588d065-c4b1-5ef9-b073-5e8f598a1e1d",
+      "name": "Separar os PDFs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/tabelas",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "arquivo",
+              "inputDataFieldName": "tabela"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "f8cc409c-f394-518c-9586-9529aaa928ca",
+      "name": "Ler o anexo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        300
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Separar os PDFs').item.json.avisar }}",
+        "toEmail": "={{ $('Separar os PDFs').item.json.avisar }}",
+        "subject": "=Tabela lida: {{ $json.fornecedor || $('Separar os PDFs').item.json.arquivo }}{{ $json.tem_atencao ? ' (tem preço suspeito)' : '' }}",
+        "emailFormat": "text",
+        "text": "={{ $json.resultado }}\n{{ $json.andamento }}\n{{ $json.vale_a_partir_de ? 'Vale a partir de ' + $json.vale_a_partir_de + '.' : '' }}\n{{ $json.atencao.map(i => '\\nSuspeito: ' + i.produto + ', ' + i.variacao + '. Impresso ' + i.impresso + (i.sugestao ? ', sugestão ' + i.sugestao.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '') + '.').join('') }}\n\nConferir no site: {{ $json.link }}\n\nRecebida de: {{ $('Separar os PDFs').item.json.de }}\nAssunto: {{ $('Separar os PDFs').item.json.assunto }}\nArquivo: {{ $('Separar os PDFs').item.json.arquivo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "68c278d3-7831-5518-a5a5-769c7a2e715a",
+      "name": "Avisar que ficou pronta",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Separar os PDFs').item.json.avisar }}",
+        "toEmail": "={{ $('Separar os PDFs').item.json.avisar }}",
+        "subject": "=Tabela não lida: {{ $('Separar os PDFs').item.json.arquivo }}",
+        "emailFormat": "text",
+        "text": "=O leitor não conseguiu ler este anexo. Uma pessoa precisa olhar.\n\nRecebida de: {{ $('Separar os PDFs').item.json.de }}\nAssunto: {{ $('Separar os PDFs').item.json.assunto }}\nArquivo: {{ $('Separar os PDFs').item.json.arquivo }}\n\nSe acontecer com todas, confira se o leitor (api_precos.py) está aberto.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6e3377d5-3b14-5f33-ac5e-8a92c271a3c5",
+      "name": "Avisar que precisa de uma pessoa",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        980,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "width": 560,
+        "height": 220,
+        "content": "## Entrada por e-mail\nLê só o marcador **Tabelas** da caixa e não mexe nas mensagens. Cada PDF anexado vai para o leitor, e quem confere recebe o resultado com o link do site.\n\nAntes de publicar: conecte as credenciais IMAP e SMTP e troque o e-mail em **Quem confere**."
+      },
+      "id": "6a1dd2d8-c60b-51b4-ad2f-398344946ffd",
+      "name": "Nota do e-mail",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Chegou um e-mail": {
+      "main": [
+        [
+          {
+            "node": "Quem confere",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem confere": {
+      "main": [
+        [
+          {
+            "node": "Separar os PDFs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os PDFs": {
+      "main": [
+        [
+          {
+            "node": "Ler o anexo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler o anexo": {
+      "main": [
+        [
+          {
+            "node": "Avisar que ficou pronta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar que precisa de uma pessoa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

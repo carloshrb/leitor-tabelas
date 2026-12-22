@@ -1,0 +1,105 @@
+codigo;produto;acabamento;impresso
+JAT-01;Sofá Jatobá;Grade 1;9870
+JAT-01;Sofá Jatobá;Grade 2;10540
+JAT-01;Sofá Jatobá;Grade 3;11620
+JAT-01;Sofá Jatobá;Grade 4;12380
+JAT-01;Sofá Jatobá;Couro;15900
+JAT-02;Sofá Jatobá;Grade 1;12950
+JAT-02;Sofá Jatobá;Grade 2;1389
+JAT-02;Sofá Jatobá;Grade 3;15210
+JAT-02;Sofá Jatobá;Grade 4;16240
+JAT-02;Sofá Jatobá;Couro;20850
+JAT-03;Sofá Jatobá;Grade 1;17480
+JAT-03;Sofá Jatobá;Grade 2;18750
+JAT-03;Sofá Jatobá;Grade 3;20530
+JAT-03;Sofá Jatobá;Grade 4;21920
+JAT-03;Sofá Jatobá;Couro;28140
+CAM-01;Poltrona Cambará;Grade 1;4290
+CAM-01;Poltrona Cambará;Grade 2;4580
+CAM-01;Poltrona Cambará;Grade 3;5040
+CAM-01;Poltrona Cambará;Grade 4;-
+CAM-01;Poltrona Cambará;Couro;7490
+ING-01;Poltrona Ingá;Grade 1;3690
+ING-01;Poltrona Ingá;Grade 2;3940
+ING-01;Poltrona Ingá;Grade 3;4340
+ING-01;Poltrona Ingá;Grade 4;4630
+ING-01;Poltrona Ingá;Couro;5950
+ING-02;Poltrona Ingá;Grade 1;3150
+ING-02;Poltrona Ingá;Grade 2;3360
+ING-02;Poltrona Ingá;Grade 3;3700
+ING-02;Poltrona Ingá;Grade 4;3950
+ING-02;Poltrona Ingá;Couro;5080
+ARO-01;Chaise Aroeira;Grade 1;6120
+ARO-01;Chaise Aroeira;Grade 2;6540
+ARO-01;Chaise Aroeira;Grade 3;7200
+ARO-01;Chaise Aroeira;Grade 4;7690
+ARO-01;Chaise Aroeira;Couro;9880
+IPE-01;Sofá Ipê;Grade 1;5980
+IPE-01;Sofá Ipê;Grade 2;6390
+IPE-01;Sofá Ipê;Grade 3;7040
+IPE-01;Sofá Ipê;Grade 4;7510
+IPE-01;Sofá Ipê;Couro;consulta
+IPE-02;Sofá Ipê;Grade 1;4870
+IPE-02;Sofá Ipê;Grade 2;5200
+IPE-02;Sofá Ipê;Grade 3;5730
+IPE-02;Sofá Ipê;Grade 4;6110
+IPE-02;Sofá Ipê;Couro;7860
+IPE-03;Sofá Ipê;Grade 1;6640
+IPE-03;Sofá Ipê;Grade 2;7090
+IPE-03;Sofá Ipê;Grade 3;7810
+IPE-03;Sofá Ipê;Grade 4;8340
+IPE-03;Sofá Ipê;Couro;10720
+IPE-04;Sofá Ipê;Grade 1;2380
+IPE-04;Sofá Ipê;Grade 2;2540
+IPE-04;Sofá Ipê;Grade 3;2800
+IPE-04;Sofá Ipê;Grade 4;2990
+IPE-04;Sofá Ipê;Couro;3840
+PER-01;Sofá Peroba;Grade 1;8640
+PER-01;Sofá Peroba;Grade 2;9230
+PER-01;Sofá Peroba;Grade 3;10170
+PER-01;Sofá Peroba;Grade 4;10860
+PER-01;Sofá Peroba;Couro;13960
+PER-02;Sofá Peroba;Grade 1;10980
+PER-02;Sofá Peroba;Grade 2;11730
+PER-02;Sofá Peroba;Grade 3;12920
+PER-02;Sofá Peroba;Grade 4;13800
+PER-02;Sofá Peroba;Couro;17730
+SEI-01;Pufe Seixo;Grade 1;1240
+SEI-01;Pufe Seixo;Grade 2;1320
+SEI-01;Pufe Seixo;Grade 3;1460
+SEI-01;Pufe Seixo;Grade 4;1560
+SEI-01;Pufe Seixo;Couro;2010
+SEI-02;Pufe Seixo;Grade 1;1690
+SEI-02;Pufe Seixo;Grade 2;1800
+SEI-02;Pufe Seixo;Grade 3;1990
+SEI-02;Pufe Seixo;Grade 4;2120
+SEI-02;Pufe Seixo;Couro;2730
+JUC-01;Poltrona Juçara;Grade 1;5290
+JUC-01;Poltrona Juçara;Grade 2;5640
+JUC-01;Poltrona Juçara;Grade 3;6180
+JUC-01;Poltrona Juçara;Grade 4;-
+JUC-01;Poltrona Juçara;Couro;7350
+BAS-180;Mesa de jantar Basalto;Freijó;6850
+BAS-180;Mesa de jantar Basalto;Nogueira;7320
+BAS-180;Mesa de jantar Basalto;Laca off-white;6240
+BAS-220;Mesa de jantar Basalto;Freijó;8190
+BAS-220;Mesa de jantar Basalto;Nogueira;8760
+BAS-220;Mesa de jantar Basalto;Laca off-white;7450
+SAL-01;Cadeira Sálvia;Freijó, tecido Grade 1;1890
+SAL-01;Cadeira Sálvia;Freijó, tecido Grade 2;2040
+SAL-01;Cadeira Sálvia;Freijó, couro;2380
+SAL-01;Cadeira Sálvia;Nogueira, tecido Grade 1;1990
+SAL-01;Cadeira Sálvia;Nogueira, tecido Grade 2;2140
+SAL-01;Cadeira Sálvia;Nogueira, couro;2480
+QUA-45;Mesa lateral Quartzo;Mármore branco;2480
+QUA-45;Mesa lateral Quartzo;Mármore Marquina;2690
+QUA-45;Mesa lateral Quartzo;Travertino;2350
+ALE-65;Banqueta Alecrim;Freijó;1390
+ALE-65;Banqueta Alecrim;Preto fosco;1480
+ALE-75;Banqueta Alecrim;Freijó;1720
+ALE-75;Banqueta Alecrim;Preto fosco;1560
+ARD-160;Aparador Ardósia;Freijó;5980
+ARD-160;Aparador Ardósia;Nogueira;6420
+ARD-160;Aparador Ardósia;Laca colorida;consulta
+CAL-01;Mesa de centro Calcário;Freijó;3780
+CAL-01;Mesa de centro Calcário;Travertino;4250

@@ -1,0 +1,433 @@
+{
+  "id": "LeitorPrecos0001",
+  "name": "Tabela de preço do fornecedor",
+  "nodes": [
+    {
+      "id": "chegou-uma-tabela",
+      "name": "Chegou uma tabela",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "formTitle": "Recebimento de tabela de preço",
+        "formDescription": "Envie a tabela do fornecedor. O leitor confere os preços e pergunta só o que for suspeito.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Tabela do fornecedor",
+              "fieldName": "tabela",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Seu nome",
+              "fieldName": "quem",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Enviar"
+        }
+      },
+      "webhookId": "recebimento-de-tabela"
+    },
+    {
+      "id": "ler-e-conferir",
+      "name": "Ler e conferir",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/tabelas",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "arquivo",
+              "inputDataFieldName": "tabela"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "avisar-que-não-leu",
+      "name": "Avisar que não leu",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        480,
+        520
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "Esta tabela precisa de uma pessoa",
+        "completionMessage": "=O leitor não conseguiu ler o arquivo. Se for uma tabela de preço, peça o PDF ao fornecedor ou confira à mão. Detalhe: {{ $json.error?.message?.includes('detail') ? $json.error.message.split('detail')[1].replace(/[^\\p{L}\\p{N} .,'()_-]/gu, '').trim() : 'o leitor não respondeu. Confira se o api_precos.py está ligado.' }}",
+        "options": {}
+      },
+      "webhookId": "tabela-nao-lida"
+    },
+    {
+      "id": "tem-preço-suspeito",
+      "name": "Tem preço suspeito",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        280
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.tem_atencao }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "separar-os-suspeitos",
+      "name": "Separar os suspeitos",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        720,
+        160
+      ],
+      "parameters": {
+        "fieldToSplitOut": "atencao",
+        "options": {}
+      }
+    },
+    {
+      "id": "um-suspeito-por-vez",
+      "name": "Um suspeito por vez",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        940,
+        160
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "perguntar-à-pessoa",
+      "name": "Perguntar à pessoa",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1180,
+        240
+      ],
+      "parameters": {
+        "operation": "page",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "O que fazer com este preço?",
+              "fieldName": "resposta",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprovar o valor sugerido"
+                  },
+                  {
+                    "option": "Informar outro preço"
+                  },
+                  {
+                    "option": "Deixar para conferir no site"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Preço certo (só se for informar outro)",
+              "fieldName": "preco",
+              "fieldType": "number",
+              "placeholder": "Ex.: 1250"
+            }
+          ]
+        },
+        "options": {
+          "formTitle": "={{ $json.produto }}, {{ $json.variacao }}",
+          "formDescription": "={{ $json.motivo }}",
+          "buttonLabel": "Responder"
+        }
+      },
+      "webhookId": "resposta-preco"
+    },
+    {
+      "id": "respondeu-agora",
+      "name": "Respondeu agora",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        240
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ ($json.resposta === 'Aprovar o valor sugerido' && $('Um suspeito por vez').item.json.sugestao) || ($json.resposta === 'Informar outro preço' && $json.preco) ? true : false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "guardar-a-resposta",
+      "name": "Guardar a resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1640,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "=http://127.0.0.1:8000/tabelas/{{ $('Um suspeito por vez').item.json.tabela }}/decisoes",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chave: $('Um suspeito por vez').item.json.chave, preco: Number($json.resposta === 'Aprovar o valor sugerido' ? $('Um suspeito por vez').item.json.sugestao : $json.preco), quem: $('Chegou uma tabela').first().json.quem }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "ver-como-ficou",
+      "name": "Ver como ficou",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        20
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:8000/tabelas/{{ $('Ler e conferir').first().json.tabela }}",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "mostrar-o-resultado",
+      "name": "Mostrar o resultado",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1400,
+        20
+      ],
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "text",
+        "completionTitle": "={{ $json.fornecedor }}: tabela lida",
+        "completionMessage": "={{ $json.resultado }}<br>{{ $json.andamento }}<br>Vale a partir de {{ $json.vale_a_partir_de }}.<br><br><a href=\"{{ $json.link }}\">Rever tudo no site</a>",
+        "options": {}
+      },
+      "webhookId": "resultado"
+    },
+    {
+      "id": "nota",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -60
+      ],
+      "parameters": {
+        "width": 420,
+        "height": 300,
+        "content": "## Entrada\nAqui começa com um formulário, para demonstrar sem expor nenhuma caixa de e-mail.\n\nNo uso real, troque este nó por **Gmail Trigger** ou **IMAP** com filtro de anexo, e a pergunta por **enviar e esperar resposta** no e-mail ou no WhatsApp."
+      }
+    }
+  ],
+  "connections": {
+    "Chegou uma tabela": {
+      "main": [
+        [
+          {
+            "node": "Ler e conferir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler e conferir": {
+      "main": [
+        [
+          {
+            "node": "Tem preço suspeito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar que não leu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem preço suspeito": {
+      "main": [
+        [
+          {
+            "node": "Separar os suspeitos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ver como ficou",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os suspeitos": {
+      "main": [
+        [
+          {
+            "node": "Um suspeito por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Um suspeito por vez": {
+      "main": [
+        [
+          {
+            "node": "Ver como ficou",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Perguntar à pessoa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perguntar à pessoa": {
+      "main": [
+        [
+          {
+            "node": "Respondeu agora",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respondeu agora": {
+      "main": [
+        [
+          {
+            "node": "Guardar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Um suspeito por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar a resposta": {
+      "main": [
+        [
+          {
+            "node": "Um suspeito por vez",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ver como ficou": {
+      "main": [
+        [
+          {
+            "node": "Mostrar o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

@@ -1,0 +1,82 @@
+{
+ "1d7c0d508f9aed8340e4f2ebd81e5952553341844bd2119b8262f4364a0dd80f": {
+  "criado_em": "22/12/2026",
+  "modelo": "gemini-3-flash-preview",
+  "resposta": {
+   "itens": [
+    {
+     "codigo": "",
+     "produto": "Cadeira Lua",
+     "configuracao": "",
+     "acabamento": "carvalho",
+     "medidas": "",
+     "preco": "1.450,00"
+    },
+    {
+     "codigo": "",
+     "produto": "Cadeira Lua",
+     "configuracao": "",
+     "acabamento": "palhinha",
+     "medidas": "",
+     "preco": "1.720,00"
+    },
+    {
+     "codigo": "",
+     "produto": "Mesa Sol",
+     "configuracao": "redonda",
+     "acabamento": "",
+     "medidas": "110 cm",
+     "preco": "5.600,00"
+    },
+    {
+     "codigo": "",
+     "produto": "Mesa Sol",
+     "configuracao": "",
+     "acabamento": "",
+     "medidas": "130 cm",
+     "preco": "6.350,00"
+    },
+    {
+     "codigo": "",
+     "produto": "Banco Mar",
+     "configuracao": "",
+     "acabamento": "",
+     "medidas": "",
+     "preco": "sob consulta"
+    }
+   ]
+  }
+ },
+ "1a530c7000298a3dfef06e63cbafdf09b5f668a32fc458239c2bbcd86ed9cfcb": {
+  "criado_em": "22/12/2026",
+  "modelo": "gemini-3-flash-preview",
+  "resposta": {
+   "colunas": [
+    {
+     "titulo": "Família",
+     "papel": "produto"
+    },
+    {
+     "titulo": "Pos.",
+     "papel": "codigo"
+    },
+    {
+     "titulo": "Execução",
+     "papel": "configuracao"
+    },
+    {
+     "titulo": "NAT",
+     "papel": "preco"
+    },
+    {
+     "titulo": "LAC",
+     "papel": "preco"
+    },
+    {
+     "titulo": "Frete SP",
+     "papel": "ignorar"
+    }
+   ]
+  }
+ }
+}

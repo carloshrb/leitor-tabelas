@@ -2,6 +2,20 @@
 
 Lê a tabela de um fornecedor em PDF e gera uma planilha com produto, variação e preço. O que é suspeito não sai preenchido: fica em **Atenção**, com o valor impresso, uma sugestão e o motivo.
 
+**Para testar sem instalar nada:** https://leitor-tabelas.streamlit.app (o primeiro acesso pode demorar, se o site estiver dormindo)
+
+## Resultado no PDF do case
+
+104 linhas em 5 páginas, uma delas escaneada. A planilha gerada está em `precos_extraidos.xlsx`.
+
+| Situação | Linhas | O que é |
+|---|---|---|
+| OK | 95 | Passou em todas as regras |
+| Ajustado | 3 | Errata, promoção com data e preço sem centavos |
+| Conferir | 1 | Poltrona Juçara em couro, 14% abaixo do padrão |
+| Atenção | 1 | Sofá Jatobá, 3 lugares, Grade 2: impresso 1.389,00, provável 13.890,00. Sai vazio até uma pessoa decidir |
+| Sem preço no PDF | 4 | 2 sob consulta e 2 não oferecidos |
+
 ## Como rodar
 
 1. Instale o Python 3.11 ou mais novo e o [Tesseract](https://tesseract-ocr.github.io/tessdoc/Installation.html), marcando o idioma português.
@@ -54,6 +68,13 @@ O leitor também compara cada tabela com a anterior do mesmo fornecedor, reconhe
 
 As senhas ficam só no n8n, não neste arquivo.
 
+## O que ainda falta
+
+- A entrada por e-mail foi testada com uma caixa de teste, não com uma conta real do Gmail.
+- Os outros formatos em `testes/formatos` são fictícios. Falta testar com tabelas reais de outros fornecedores.
+- O site público não guarda as tabelas enviadas nem os formatos confirmados. Isso funciona rodando localmente, com a pasta `tabelas`.
+- Ligar a planilha ao sistema da empresa.
+
 ## Ajustar os limites de aviso
 
 No começo da seção 3 de `leitor_de_precos.py`:
@@ -73,4 +94,6 @@ No começo da seção 3 de `leitor_de_precos.py`:
 | `api_precos.py` | A porta de entrada do n8n, só neste computador |
 | `fluxo_n8n.json` | O fluxo para importar no n8n |
 | `fluxo_n8n_email.json` | O mesmo, começando pelo e-mail |
-| `testes/` | Comparam a leitura com os 104 valores do PDF |
+| `precos_extraidos.xlsx` | A planilha gerada a partir do PDF do case, sem ajuste manual |
+| `cache_ia.json` | Respostas da IA já guardadas, para não perguntar de novo |
+| `testes/` | Comparam a leitura com os 104 valores do PDF e testam regras, IA simulada e uso simultâneo |

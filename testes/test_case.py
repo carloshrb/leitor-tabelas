@@ -371,3 +371,16 @@ def test_resumo_explica_imposto_e_grades(leitura):
     linhas = dict((a, b) for a, b, _ in leitor.sobre_os_precos(leitura))
     assert "sem IPI" in linhas["Imposto"] and linhas["Grade 2"] == "Bouclé e chenille"
     assert linhas["Couro"] == "Couro natural semianilina" and "Freijó" not in linhas
+
+
+def test_varias_tabelas_ao_mesmo_tempo():
+    """Duas pessoas no site, ou dois e-mails juntos, não podem derrubar o programa."""
+    from concurrent.futures import ThreadPoolExecutor
+    pdfs = [Path(PDF).read_bytes(), (FORMATOS / "a_lista_simples.pdf").read_bytes()] * 2
+
+    def ler_e_recortar(pdf):
+        lida = leitor.ler_qualquer(pdf, usar_ia=False)
+        assert all(leitor.recortar(pdf, i) is not None for i in lida.itens[:8] if i.caixa)
+        return len(lida.itens)
+    with ThreadPoolExecutor(4) as fila:
+        assert list(fila.map(ler_e_recortar, pdfs)) == [104, 5, 104, 5]

@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
 import urllib.error
@@ -514,7 +515,17 @@ def palavras_do_texto(page) -> list[Palavra]:
 
 
 def palavras_do_ocr(page, dpi: int = 200) -> list[Palavra]:
-    return ler_imagem(page.to_image(resolution=dpi).original.convert("L"), dpi)
+    return ler_imagem(foto_da_pagina(page, dpi).convert("L"), dpi)
+
+
+FILA_DA_FOTO = threading.Lock()
+
+
+def foto_da_pagina(page, dpi: int):
+    """Transforma a página em imagem. A biblioteca que faz isso (pdfium) derruba o programa se for usada por duas
+    tabelas ao mesmo tempo, então uma espera a outra."""
+    with FILA_DA_FOTO:
+        return page.to_image(resolution=dpi).original.convert("RGB")
 
 
 def ler_imagem(imagem, dpi: int, trato: str = "") -> list[Palavra]:
@@ -579,7 +590,7 @@ def conferir_ocr(itens: list[Item], page, pagina: int) -> list[str]:
     Quatro leituras iguais: o preço passa sozinho. Leituras diferentes: fica retido, e a IA relê.
     Página ruim, em que quase nada bate, não aprova nem o que bateu.
     """
-    imagens = [(page.to_image(resolution=dpi).original.convert("L"), dpi, trato) for dpi, trato in RELEITURAS]
+    imagens = [(foto_da_pagina(page, dpi).convert("L"), dpi, trato) for dpi, trato in RELEITURAS]
     with ThreadPoolExecutor(3) as fila:
         leituras = list(fila.map(lambda x: ler_imagem(*x), imagens))
 
@@ -817,7 +828,7 @@ def recortar(pdf_bytes: bytes, item: Item, resolucao: int = 130):
     if not item.caixa:
         return None
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        pagina = pdf.pages[item.pagina - 1].to_image(resolution=resolucao).original.convert("RGB")
+        pagina = foto_da_pagina(pdf.pages[item.pagina - 1], resolucao)
     k = resolucao / 72
     x0, y0, x1, y1 = item.caixa
     if item.leitura == "OCR":                      # a página escaneada está torta: folga maior na marcação
@@ -1017,7 +1028,7 @@ def montar_pergunta(leitura: Leitura, pdf_bytes: bytes) -> tuple[str, list[bytes
         vistos.add(chave)
         if i.leitura == "OCR":
             with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-                recortes.append(pdf.pages[i.pagina - 1].to_image(resolution=130).original.convert("RGB"))
+                recortes.append(foto_da_pagina(pdf.pages[i.pagina - 1], 130))
         else:
             recortes.append(recortar(pdf_bytes, i))
     imagens = []
@@ -1132,7 +1143,7 @@ def transcrever_paginas(leitura: Leitura, pdf_bytes: bytes, **opcoes) -> None:
 
             def montar(page=page):
                 buf = io.BytesIO()
-                page.to_image(resolution=150).original.convert("RGB").save(buf, "PNG")
+                foto_da_pagina(page, 150).save(buf, "PNG")
                 return PROMPT_TRANSCRICAO, [buf.getvalue()]
             registro, guardada, _ = consultar_ia(pdf_bytes, f"página {n}", montar, ("itens",), **opcoes)
             leitura.chamadas_ia += not guardada

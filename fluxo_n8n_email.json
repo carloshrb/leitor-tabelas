@@ -39,7 +39,7 @@
         }
       },
       "id": "91d78fb2-63b0-57e1-bf82-42ed82a83365",
-      "name": "Quem confere",
+      "name": "Definir quem recebe o aviso",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
@@ -133,7 +133,7 @@
       "parameters": {
         "width": 560,
         "height": 220,
-        "content": "## Entrada por e-mail\nLê só o marcador **Tabelas** da caixa e não mexe nas mensagens. Cada PDF anexado vai para o leitor, e quem confere recebe o resultado com o link do site.\n\nAntes de publicar: conecte as credenciais IMAP e SMTP e troque o e-mail em **Quem confere**."
+        "content": "## Entrada por e-mail\nLê só o marcador **Tabelas** da caixa e não mexe nas mensagens. Cada PDF anexado vai para o leitor, e quem confere recebe o resultado com o link do site.\n\nAntes de publicar: conecte as credenciais IMAP e SMTP e troque o e-mail em **Definir quem recebe o aviso**."
       },
       "id": "6a1dd2d8-c60b-51b4-ad2f-398344946ffd",
       "name": "Nota do e-mail",
@@ -150,14 +150,14 @@
       "main": [
         [
           {
-            "node": "Quem confere",
+            "node": "Definir quem recebe o aviso",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Quem confere": {
+    "Definir quem recebe o aviso": {
       "main": [
         [
           {

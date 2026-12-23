@@ -50,7 +50,7 @@ O leitor também compara cada tabela com a anterior do mesmo fornecedor, reconhe
 1. No Gmail, crie o marcador `Tabelas` e um filtro que coloque nele os e-mails dos fornecedores.
 2. Na conta Google, ligue a verificação em duas etapas e crie uma senha de app.
 3. No n8n, importe o arquivo e crie duas credenciais com o seu e-mail e a senha de app: IMAP (`imap.gmail.com`, porta 993, SSL ligado) e SMTP (`smtp.gmail.com`, porta 465, SSL ligado).
-4. No bloco **Quem confere**, troque o e-mail. Depois publique o fluxo.
+4. No bloco **Definir quem recebe o aviso**, troque o e-mail. Depois publique o fluxo.
 
 As senhas ficam só no n8n, não neste arquivo.
 
